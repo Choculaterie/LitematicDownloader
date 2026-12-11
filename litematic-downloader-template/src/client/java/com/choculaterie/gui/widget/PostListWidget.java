@@ -4,6 +4,7 @@ import com.choculaterie.vanilib.gui.widget.ScrollBar;
 
 import com.choculaterie.vanilib.gui.theme.UITheme;
 import com.choculaterie.models.MinemevPostInfo;
+import com.choculaterie.config.DownloadSettings;
 import com.choculaterie.models.PromotionInfo;
 import com.choculaterie.network.ChoculaterieNetworkManager;
 import net.minecraft.client.Minecraft;
@@ -90,7 +91,7 @@ public class PostListWidget extends AbstractWidget {
     }
 
     private void pickPromotion() {
-        if (promotions.isEmpty() || posts.length == 0) {
+        if (promotions.isEmpty() || posts.length == 0 || !DownloadSettings.getInstance().isPromotionsEnabled()) {
             shownPromotion = null;
             promotionIndex = -1;
             return;

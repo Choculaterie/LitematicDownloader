@@ -58,6 +58,7 @@ public class DownloadSettings {
 		setDefault("useChoculaterieAPI", false);
 		setDefault("dismissedQuickShareLinks", "");
 		setDefault("enabledPlugins", "");
+		setDefault("promotionsEnabled", true);
 	}
 
 	private void setDefault(String key, Object value) {
@@ -200,6 +201,14 @@ public class DownloadSettings {
 		} else if (!isQuickShareLinkDismissed(url)) {
 			set("dismissedQuickShareLinks", dismissed + "," + url);
 		}
+	}
+
+	public boolean isPromotionsEnabled() {
+		return config.get("promotionsEnabled").getAsBoolean();
+	}
+
+	public void setPromotionsEnabled(boolean enabled) {
+		set("promotionsEnabled", enabled);
 	}
 
 	public String getEnabledPlugins() {

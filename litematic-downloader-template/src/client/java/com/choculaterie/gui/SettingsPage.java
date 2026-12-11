@@ -140,6 +140,18 @@ public class SettingsPage extends Screen {
                 }
         );
         this.addRenderableWidget(apiToggle);
+
+        ToggleButton promotionsToggle = new ToggleButton(
+                PADDING * 2 + 200, apiToggleY + TOGGLE_SPACING,
+                settings.isPromotionsEnabled(),
+                enabled -> {
+                    settings.setPromotionsEnabled(enabled);
+                    if (onApiToggleChanged != null) {
+                        onApiToggleChanged.run();
+                    }
+                }
+        );
+        this.addRenderableWidget(promotionsToggle);
     }
 
     private void createToastToggle(int index, int baseY, boolean enabled,
@@ -289,6 +301,7 @@ public class SettingsPage extends Screen {
 
         int apiToggleY = toastsY + LABEL_HEIGHT + (TOGGLE_SPACING * 4) + 20;
         UIDraw.text(context, "Use Choculaterie API", PADDING * 2, UIDraw.flatContentY(apiToggleY, UITheme.Dimensions.BUTTON_HEIGHT), UITheme.Colors.TEXT_PRIMARY);
+        UIDraw.text(context, "Show featured items", PADDING * 2, UIDraw.flatContentY(apiToggleY + TOGGLE_SPACING, UITheme.Dimensions.BUTTON_HEIGHT), UITheme.Colors.TEXT_PRIMARY);
     }
 
 
