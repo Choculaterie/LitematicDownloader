@@ -276,7 +276,10 @@ public class SortFilterPanel implements Renderable, GuiEventListener {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
         int boxBottom = boxBottom();
         UIDraw.sidePanel(context, x, y, x + width, boxBottom);
         String title = isCompact() ? "Filters" : "Sort & Filter";
@@ -300,7 +303,7 @@ public class SortFilterPanel implements Renderable, GuiEventListener {
         if (scrollOffset > maxScroll) scrollOffset = maxScroll;
         scrollBar.setScrollData(contentHeight, visibleHeight());
         scrollBar.setScrollPercentage(maxScroll > 0 ? scrollOffset / maxScroll : 0);
-        scrollBar.extractRenderState(context, mouseX, mouseY, delta);
+        scrollBar.extractRenderState(context);
 
         if (scrollOffset > 0) {
             UIDraw.fadeTop(context, x + 1, contentTop(), scrollBarX() - 1, UITheme.Dimensions.FADE_HEIGHT, UITheme.Colors.PANEL_BG);
@@ -309,8 +312,8 @@ public class SortFilterPanel implements Renderable, GuiEventListener {
             UIDraw.fadeBottom(context, x + 1, contentBottom(), scrollBarX() - 1, UITheme.Dimensions.FADE_HEIGHT, UITheme.Colors.PANEL_BG);
         }
 
-        applyButton.extractRenderState(context, mouseX, mouseY, delta);
-        resetButton.extractRenderState(context, mouseX, mouseY, delta);
+        applyButton.extractRenderState(context);
+        resetButton.extractRenderState(context);
     }
 
     private int renderLabel(GuiGraphicsExtractor context, String label, int currentY) {
@@ -357,7 +360,7 @@ public class SortFilterPanel implements Renderable, GuiEventListener {
         if (tagTextField != null) {
             tagTextField.setPosition(innerX(), currentY);
             tagTextField.setWidth(innerWidth());
-            tagTextField.extractRenderState(context, mouseX, mouseY, 0);
+            tagTextField.extractRenderState(context);
         }
         return currentY + CONTROL_H + SECTION_GAP;
     }
@@ -366,7 +369,7 @@ public class SortFilterPanel implements Renderable, GuiEventListener {
         UIDraw.text(context, "Sources", innerX(), currentY, UITheme.Colors.TEXT_SUBTITLE);
         addSourceButton.setX(innerX() + innerWidth() - addSourceButton.getWidth());
         addSourceButton.setY(currentY - (LINK_H - UITheme.Typography.CAP_HEIGHT) / 2);
-        addSourceButton.extractRenderState(context, mouseX, mouseY, 0);
+        addSourceButton.extractRenderState(context);
         currentY += LABEL_GAP + 2;
 
         if (isLoadingVendors || availableVendors.length == 0) {
@@ -378,7 +381,7 @@ public class SortFilterPanel implements Renderable, GuiEventListener {
             ToggleButton toggle = vendorToggles.get(i);
             toggle.setX(innerX() - 7);
             toggle.setY(currentY);
-            toggle.extractRenderState(context, mouseX, mouseY, 0);
+            toggle.extractRenderState(context);
             int labelX = innerX() - 7 + toggle.getWidth() + 2;
             UIDraw.text(context, UIDraw.ellipsize(availableVendors[i], innerX() + innerWidth() - labelX),
                     labelX, UIDraw.flatContentY(currentY, toggle.getHeight()), UITheme.Colors.TEXT_PRIMARY);

@@ -771,7 +771,10 @@ public class LitematicDownloaderScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
         int leftPanelWidth = this.width / 2;
 
         context.fill(0, 0, this.width, this.height, UITheme.Colors.BACKGROUND);
@@ -788,12 +791,24 @@ public class LitematicDownloaderScreen extends Screen {
         int detailMouseX = (mouseOverBanner || imageViewerOpen) ? -1 : mouseX;
         int detailMouseY = (mouseOverBanner || imageViewerOpen) ? -1 : mouseY;
 
-        super.extractRenderState(context, listMouseX, listMouseY, delta);
+        if (listMouseX < 0) {
+            context.extractWithoutMouse(() -> super.extractRenderState(context));
+        } else {
+            super.extractRenderState(context);
+        }
 
         if (showFilterPanel) {
-            sortFilterPanel.extractRenderState(context, detailMouseX, detailMouseY, delta);
+            if (detailMouseX < 0) {
+                context.extractWithoutMouse(() -> sortFilterPanel.extractRenderState(context));
+            } else {
+                sortFilterPanel.extractRenderState(context);
+            }
         } else {
-            detailPanel.extractRenderState(context, detailMouseX, detailMouseY, delta);
+            if (detailMouseX < 0) {
+                context.extractWithoutMouse(() -> detailPanel.extractRenderState(context));
+            } else {
+                detailPanel.extractRenderState(context);
+            }
         }
 
         if (totalPages > 1) {
@@ -833,7 +848,11 @@ public class LitematicDownloaderScreen extends Screen {
         }
 
         if (isLoading) {
-            loadingSpinner.extractRenderState(context, listMouseX, listMouseY, delta);
+            if (listMouseX < 0) {
+                context.extractWithoutMouse(() -> loadingSpinner.extractRenderState(context));
+            } else {
+                loadingSpinner.extractRenderState(context);
+            }
         }
 
         if (isClipboardBannerVisible()) {
@@ -883,19 +902,31 @@ public class LitematicDownloaderScreen extends Screen {
         }
 
         if (folderButton != null) {
-            folderButton.extractRenderState(context, listMouseX, listMouseY, delta);
+            if (listMouseX < 0) {
+                context.extractWithoutMouse(() -> folderButton.extractRenderState(context));
+            } else {
+                folderButton.extractRenderState(context);
+            }
         }
 
         if (filterButton != null) {
-            filterButton.extractRenderState(context, listMouseX, listMouseY, delta);
+            if (listMouseX < 0) {
+                context.extractWithoutMouse(() -> filterButton.extractRenderState(context));
+            } else {
+                filterButton.extractRenderState(context);
+            }
         }
 
         if (closeButton != null) {
-            closeButton.extractRenderState(context, listMouseX, listMouseY, delta);
+            if (listMouseX < 0) {
+                context.extractWithoutMouse(() -> closeButton.extractRenderState(context));
+            } else {
+                closeButton.extractRenderState(context);
+            }
         }
 
         if (modMessageBanner != null && modMessageBanner.isVisible()) {
-            modMessageBanner.extractRenderState(context, mouseX, mouseY, delta);
+            modMessageBanner.extractRenderState(context);
         }
 
         if (detailPanel != null && detailPanel.hasImageViewerOpen()) {
@@ -1061,11 +1092,11 @@ public class LitematicDownloaderScreen extends Screen {
     @Override
     public boolean shouldCloseOnEsc() {
         if (detailPanel != null && detailPanel.hasConfirmPopupOpen()) {
-            detailPanel.keyPressed(256, 0, 0);
+            detailPanel.keyPressed(InputConstants.KEY_ESCAPE, 0, 0);
             return false;
         }
         if (detailPanel != null && detailPanel.hasImageViewerOpen()) {
-            detailPanel.keyPressed(256, 0, 0);
+            detailPanel.keyPressed(InputConstants.KEY_ESCAPE, 0, 0);
             return false;
         }
         return super.shouldCloseOnEsc();

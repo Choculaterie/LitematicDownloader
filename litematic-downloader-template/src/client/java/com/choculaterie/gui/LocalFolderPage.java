@@ -1301,7 +1301,10 @@ public class LocalFolderPage extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
         if (pendingReload) {
             pendingReload = false;
             init();
@@ -1428,10 +1431,14 @@ public class LocalFolderPage extends Screen {
         int renderMouseX = listBlocked ? -1 : mouseX;
         int renderMouseY = listBlocked ? -1 : mouseY;
 
-        super.extractRenderState(context, renderMouseX, renderMouseY, delta);
+        if (renderMouseX < 0) {
+            context.extractWithoutMouse(() -> super.extractRenderState(context));
+        } else {
+            super.extractRenderState(context);
+        }
 
         if (searchField != null && !listBlocked) {
-            searchField.extractRenderState(context, mouseX, mouseY, delta);
+            searchField.extractRenderState(context);
         }
 
         if (!searchManager.isActive()) {
@@ -1615,15 +1622,19 @@ public class LocalFolderPage extends Screen {
         if (showDetailPanel && detailPanel != null) {
             int detailMouseX = overlayPopupActive ? -1 : mouseX;
             int detailMouseY = overlayPopupActive ? -1 : mouseY;
-            detailPanel.extractRenderState(context, detailMouseX, detailMouseY, delta);
+            if (detailMouseX < 0) {
+                context.extractWithoutMouse(() -> detailPanel.extractRenderState(context));
+            } else {
+                detailPanel.extractRenderState(context);
+            }
         }
 
         if (activePopup != null) {
-            activePopup.extractRenderState(context, mouseX, mouseY, delta);
+            activePopup.extractRenderState(context);
         }
 
         if (confirmPopup != null) {
-            confirmPopup.extractRenderState(context, mouseX, mouseY, delta);
+            confirmPopup.extractRenderState(context);
         }
 
         if (isDragging && selectionManager.hasSelection()) {

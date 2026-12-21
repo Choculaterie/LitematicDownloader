@@ -65,11 +65,8 @@ public class LocalFolderSelectionManager {
     }
 
     public void saveSelection() {
-        // Used for drag-drop restoration
     }
 
     public void restoreSelection() {
-        // Used for drag-drop restoration
     }
 }
-

@@ -2,7 +2,7 @@ package com.choculaterie.util;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import com.choculaterie.vanilib.util.ImageTextures;
 import net.minecraft.resources.Identifier;
 
 import javax.imageio.ImageIO;
@@ -57,16 +57,13 @@ public final class ScaledImageCache {
                 try {
                     NativeImage image = NativeImage.read(png);
                     String name = "scaled_" + UUID.randomUUID().toString().replace("-", "");
-                    DynamicTexture texture = new DynamicTexture(() -> "litematicdownloader:" + name, image);
-                    Identifier id = Identifier.parse("litematicdownloader:" + name);
-                    client.getTextureManager().register(id, texture);
-                    texture.upload();
+                    Identifier id = ImageTextures.register(Identifier.parse("litematicdownloader:" + name), image);
                     synchronized (this) {
                         textures.put(key, id);
                         while (textures.size() > MAX_TEXTURES) {
                             String eldest = textures.keySet().iterator().next();
                             Identifier evicted = textures.remove(eldest);
-                            client.getTextureManager().release(evicted);
+                            ImageTextures.release(evicted);
                         }
                     }
                 } catch (Exception ignored) {

@@ -28,7 +28,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import com.choculaterie.vanilib.util.ImageTextures;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.Blaze3D;
@@ -59,7 +59,6 @@ import java.util.concurrent.CompletableFuture;
 import com.mojang.blaze3d.platform.InputConstants;
 
 public class PostDetailPanel implements Renderable, GuiEventListener {
-
     private static final int TAG_BG_COLOR = UITheme.Colors.BUTTON_BG;
 
     private static final int MAX_IMAGE_SIZE = 200;
@@ -469,12 +468,9 @@ public class PostDetailPanel implements Renderable, GuiEventListener {
 
         if (client != null) {
             client.execute(() -> {
-                System.out.println("[IMG] Creating DynamicTexture on render thread");
+                System.out.println("[IMG] Creating texture on render thread");
                 String uniqueId = "img_" + UUID.randomUUID().toString().replace("-", "");
-                DynamicTexture tex = new DynamicTexture(() -> "litematicdownloader:" + uniqueId, finalImage);
-                Identifier texId = Identifier.parse("litematicdownloader:" + uniqueId);
-                client.getTextureManager().register(texId, tex);
-                tex.upload();
+                Identifier texId = ImageTextures.register(Identifier.parse("litematicdownloader:" + uniqueId), finalImage);
                 imageCache.put(imageUrl, texId);
                 SCALED_IMAGES.putSource(texId, sourceImage);
                 if (imageUrl.equals(loadingImageUrl)) {
@@ -980,7 +976,10 @@ public class PostDetailPanel implements Renderable, GuiEventListener {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
         int renderMouseX = mouseX;
         int renderMouseY = mouseY;
 
@@ -1026,7 +1025,7 @@ public class PostDetailPanel implements Renderable, GuiEventListener {
             imageLoadingSpinner.setPosition(
                     containerX + containerWidth / 2 - imageLoadingSpinner.getWidth() / 2,
                     containerY + containerHeight / 2 - imageLoadingSpinner.getHeight() / 2);
-            imageLoadingSpinner.extractRenderState(context, mouseX, mouseY, delta);
+            imageLoadingSpinner.extractRenderState(context);
         } else if (currentImageTexture != null) {
             double guiScale = client != null ? client.getWindow().getGuiScale() : 1.0;
             Identifier exact = SCALED_IMAGES.get(currentImageTexture,
@@ -1051,13 +1050,21 @@ public class PostDetailPanel implements Renderable, GuiEventListener {
             updateCarouselButtons(btnY);
 
             if (prevImageButton != null) {
-                prevImageButton.extractRenderState(context, renderMouseX, renderMouseY, delta);
+                if (renderMouseX < 0) {
+                    context.extractWithoutMouse(() -> prevImageButton.extractRenderState(context));
+                } else {
+                    prevImageButton.extractRenderState(context);
+                }
             }
 
             UIDraw.text(context, indicator, indicatorX, UIDraw.bevelContentY(btnY, CONTROL_H), UITheme.Colors.TEXT_SUBTITLE);
 
             if (nextImageButton != null) {
-                nextImageButton.extractRenderState(context, renderMouseX, renderMouseY, delta);
+                if (renderMouseX < 0) {
+                    context.extractWithoutMouse(() -> nextImageButton.extractRenderState(context));
+                } else {
+                    nextImageButton.extractRenderState(context);
+                }
             }
 
             currentY += CONTROL_H + PAD;
@@ -1168,7 +1175,11 @@ public class PostDetailPanel implements Renderable, GuiEventListener {
                 redirectLinkButton.setY(btnY);
             }
 
-            redirectLinkButton.extractRenderState(context, renderMouseX, renderMouseY, delta);
+            if (renderMouseX < 0) {
+                context.extractWithoutMouse(() -> redirectLinkButton.extractRenderState(context));
+            } else {
+                redirectLinkButton.extractRenderState(context);
+            }
             currentY += btnHeight + 8;
             contentHeight += btnHeight + 8;
         } else {
@@ -1197,11 +1208,11 @@ public class PostDetailPanel implements Renderable, GuiEventListener {
         }
 
         if (schematicDropdown != null && schematicDropdown.isOpen()) {
-            schematicDropdown.extractRenderState(context, mouseX, mouseY, delta);
+            schematicDropdown.extractRenderState(context);
         }
 
         if (confirmPopup != null) {
-            confirmPopup.extractRenderState(context, mouseX, mouseY, delta);
+            confirmPopup.extractRenderState(context);
         }
 
     }
@@ -1219,7 +1230,7 @@ public class PostDetailPanel implements Renderable, GuiEventListener {
         downloadButton.setWidth(width);
         downloadButton.setMessage(Component.literal(label));
         downloadButton.active = postInfo != null && !isLoadingFiles && !isDownloading;
-        downloadButton.extractRenderState(context, mouseX, mouseY, delta);
+        downloadButton.extractRenderState(context);
     }
 
     public boolean hasImageViewerOpen() {
@@ -1244,7 +1255,7 @@ public class PostDetailPanel implements Renderable, GuiEventListener {
             imageLoadingSpinner.setPosition(
                     screenWidth / 2 - imageLoadingSpinner.getWidth() / 2,
                     (top + bottom) / 2 - imageLoadingSpinner.getHeight() / 2);
-            imageLoadingSpinner.extractRenderState(context, mouseX, mouseY, delta);
+            imageLoadingSpinner.extractRenderState(context);
         }
     }
 
@@ -1545,10 +1556,10 @@ public class PostDetailPanel implements Renderable, GuiEventListener {
         }
 
         if (imageUrls != null && imageUrls.length > 1) {
-            if (keyCode == 263) { // Left arrow
+            if (keyCode == InputConstants.KEY_LEFT) {
                 previousImage();
                 return true;
-            } else if (keyCode == 262) { // Right arrow
+            } else if (keyCode == InputConstants.KEY_RIGHT) {
                 nextImage();
                 return true;
             }

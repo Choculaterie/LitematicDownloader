@@ -168,7 +168,10 @@ public class PostListWidget extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
         context.enableScissor(getX(), getY(), getX() + width, getY() + height);
 
         int offsetY = (int) scrollAmount;
@@ -183,7 +186,11 @@ public class PostListWidget extends AbstractWidget {
             if (isEntryVisible(entryY, entry.getRowHeight())) {
                 entry.updateBounds(getX(), entryY, entryWidth);
                 entry.visual.setSelected(selectedPost != null && entry.post != null && entry.post == selectedPost);
-                entry.extractRenderState(context, mouseX, entryMouseY, delta);
+                if (entryMouseY < 0) {
+                    context.extractWithoutMouse(() -> entry.extractRenderState(context));
+                } else {
+                    entry.extractRenderState(context);
+                }
             }
 
             currentY += entry.getRowHeight() + ENTRY_SPACING;
@@ -199,7 +206,7 @@ public class PostListWidget extends AbstractWidget {
                 scrollAmount = scrollBar.getScrollPercentage() * maxScroll;
             }
         } else {
-            scrollBar.extractRenderState(context, mouseX, mouseY, delta);
+            scrollBar.extractRenderState(context);
         }
     }
 
@@ -372,8 +379,11 @@ public class PostListWidget extends AbstractWidget {
         }
 
         @Override
-        public void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-            visual.extractRenderState(context, mouseX, mouseY, delta);
+        public void extractWidgetRenderState(GuiGraphicsExtractor context) {
+            int mouseX = context.mouseX();
+            int mouseY = context.mouseY();
+            float delta = context.partialTicks();
+            visual.extractRenderState(context);
         }
 
         @Override

@@ -264,20 +264,35 @@ public class LitematicDetailPanel implements Renderable, GuiEventListener {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
         int renderMouseX = replacementPopup != null ? -1 : mouseX;
         int renderMouseY = replacementPopup != null ? -1 : mouseY;
 
         UIDraw.sidePanel(context, x, y, x + width, y + height);
 
         if (closeButton != null) {
-            closeButton.extractRenderState(context, renderMouseX, renderMouseY, delta);
+            if (renderMouseX < 0) {
+                context.extractWithoutMouse(() -> closeButton.extractRenderState(context));
+            } else {
+                closeButton.extractRenderState(context);
+            }
         }
         if (toggleViewButton != null) {
-            toggleViewButton.extractRenderState(context, renderMouseX, renderMouseY, delta);
+            if (renderMouseX < 0) {
+                context.extractWithoutMouse(() -> toggleViewButton.extractRenderState(context));
+            } else {
+                toggleViewButton.extractRenderState(context);
+            }
         }
         if (cameraButton != null && isIn3DMode && litematicFile != null) {
-            cameraButton.extractRenderState(context, renderMouseX, renderMouseY, delta);
+            if (renderMouseX < 0) {
+                context.extractWithoutMouse(() -> cameraButton.extractRenderState(context));
+            } else {
+                cameraButton.extractRenderState(context);
+            }
         }
 
         if (litematicFile == null) {
@@ -305,7 +320,7 @@ public class LitematicDetailPanel implements Renderable, GuiEventListener {
         }
 
         if (replacementPopup != null) {
-            replacementPopup.extractRenderState(context, mouseX, mouseY, delta);
+            replacementPopup.extractRenderState(context);
         }
     }
 
@@ -319,7 +334,7 @@ public class LitematicDetailPanel implements Renderable, GuiEventListener {
 
         if (isParsingPositions || schematicRenderer.isBuilding()) {
             loadingSpinner.setPosition(viewX + (viewW - loadingSpinner.getWidth()) / 2, viewY + (viewH - loadingSpinner.getHeight()) / 2);
-            loadingSpinner.extractRenderState(context, mouseX, mouseY, delta);
+            loadingSpinner.extractRenderState(context);
         } else if (positionParseFailed) {
             String msg = "Failed to load 3D preview";
             UIDraw.centeredText(context, msg, viewX + viewW / 2, viewY + (viewH - UITheme.Typography.CAP_HEIGHT) / 2, UITheme.Colors.ERROR_TEXT);

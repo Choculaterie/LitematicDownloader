@@ -362,7 +362,10 @@ public class PluginsPage extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
         if (activePopup == null) {
             handleKeyShortcuts();
         }
@@ -376,10 +379,10 @@ public class PluginsPage extends Screen {
 
         renderList(context, mouseX, mouseY, delta);
 
-        super.extractRenderState(context, mouseX, mouseY, delta);
+        super.extractRenderState(context);
 
         if (activePopup != null) {
-            activePopup.extractRenderState(context, mouseX, mouseY, delta);
+            activePopup.extractRenderState(context);
         }
 
         if (toastManager != null) {

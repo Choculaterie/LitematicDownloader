@@ -75,7 +75,9 @@ public class PromotionEntryWidget implements ListEntryVisual {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
         isHovered = mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + calculatedHeight;
 
         int bg = isPressed && isHovered ? UITheme.Colors.SURFACE_SELECTED

@@ -243,7 +243,10 @@ public class PluginBrowsePage extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
         context.fill(0, 0, this.width, this.height, UITheme.Colors.BACKGROUND);
 
         if (!status.isEmpty()) {
@@ -276,7 +279,7 @@ public class PluginBrowsePage extends Screen {
                     listRightEdge() - ACTION_WIDTH - 4, itemY + 5, ACTION_WIDTH, BUTTON_SIZE,
                     Component.literal(label), b -> install(entry));
             action.active = !"Installed".equals(label);
-            action.extractRenderState(context, mouseX, mouseY, delta);
+            action.extractRenderState(context);
             actionButtons.add(action);
             actionTargets.add(entry);
 
@@ -291,7 +294,7 @@ public class PluginBrowsePage extends Screen {
         context.disableScissor();
 
         if (loading && loadingSpinner != null) {
-            loadingSpinner.extractRenderState(context, mouseX, mouseY, delta);
+            loadingSpinner.extractRenderState(context);
         }
 
         if (scrollBar != null && scrollBar.isVisible() && this.minecraft != null) {
@@ -302,7 +305,7 @@ public class PluginBrowsePage extends Screen {
             }
         }
 
-        super.extractRenderState(context, mouseX, mouseY, delta);
+        super.extractRenderState(context);
 
         if (toastManager != null) {
             toastManager.render(context, delta, mouseX, mouseY);

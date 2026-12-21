@@ -28,10 +28,10 @@
 	},
 	"depends": {
 		"fabricloader": ">=0.18.5",
-        "minecraft": "~26.3",
+        "minecraft": "~26.4",
 		"java": ">=25",
 		"fabric-api": "*",
-		"vanilib": ">=1.0.2"
+		"vanilib": ">=1.0.3"
 	},
 	"suggests": {
 		"another-mod": "*"

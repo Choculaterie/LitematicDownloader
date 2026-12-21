@@ -50,9 +50,8 @@ public final class LitematicaBridge {
             int height = 20;
             int x = screen.width - width - 4;
             int y = 4;
-            Field field = guiBase.getDeclaredField("buttons");
-            field.setAccessible(true);
-            if (field.get(screen) instanceof List<?> buttons && !buttons.isEmpty()) {
+            List<Object> buttons = topRowCandidates(screen, guiBase);
+            if (!buttons.isEmpty()) {
                 Method getX = Class.forName(WIDGET_BASE).getMethod("getX");
                 Method getY = Class.forName(WIDGET_BASE).getMethod("getY");
                 Method getWidth = Class.forName(WIDGET_BASE).getMethod("getWidth");
@@ -82,6 +81,25 @@ public final class LitematicaBridge {
         }
     }
 
+    private static List<Object> topRowCandidates(Screen screen, Class<?> guiBase) throws ReflectiveOperationException {
+        Class<?> buttonBase = Class.forName(BUTTON_BASE);
+        List<Object> found = new ArrayList<>();
+        for (String name : new String[]{"buttons", "widgets"}) {
+            Field field;
+            try {
+                field = guiBase.getDeclaredField(name);
+            } catch (NoSuchFieldException e) {
+                continue;
+            }
+            field.setAccessible(true);
+            if (field.get(screen) instanceof List<?> list) {
+                for (Object o : list) if (buttonBase.isInstance(o)) found.add(o);
+            }
+            if (!found.isEmpty()) break;
+        }
+        return found;
+    }
+
     private static boolean addButton(Screen screen, Class<?> guiBase, int x, int y, int width, int height, String label, String hover, Runnable action) {
         try {
             Class<?> buttonBase = Class.forName(BUTTON_BASE);
@@ -91,20 +109,38 @@ public final class LitematicaBridge {
                     .newInstance(x, y, width, height, label, new String[]{hover});
             Object listener = Proxy.newProxyInstance(listenerType.getClassLoader(), new Class<?>[]{listenerType},
                     (proxy, method, args) -> {
-                        if (method.getName().equals("actionPerformedWithButton")) {
-                            action.run();
-                            return null;
+                        switch (method.getName()) {
+                            case "actionPerformedWithButton" -> {
+                                action.run();
+                                return null;
+                            }
+                            case "handleAction" -> {
+                                action.run();
+                                return true;
+                            }
+                            case "hashCode" -> {
+                                return System.identityHashCode(proxy);
+                            }
+                            case "equals" -> {
+                                return proxy == args[0];
+                            }
+                            case "toString" -> {
+                                return "LitematicDownloaderButtonListener";
+                            }
+                            default -> {
+                                return method.getReturnType() == boolean.class ? Boolean.FALSE : null;
+                            }
                         }
-                        return switch (method.getName()) {
-                            case "hashCode" -> System.identityHashCode(proxy);
-                            case "equals" -> proxy == args[0];
-                            case "toString" -> "LitematicDownloaderButtonListener";
-                            default -> null;
-                        };
                     });
-            Method add = guiBase.getMethod("addButton", buttonBase, listenerType);
-            add.invoke(screen, button, listener);
-            return true;
+            for (Method add : guiBase.getMethods()) {
+                Class<?>[] params = add.getParameterTypes();
+                if (add.getName().equals("addButton") && params.length == 2
+                        && params[0].isAssignableFrom(buttonBase) && params[1].isAssignableFrom(listenerType)) {
+                    add.invoke(screen, button, listener);
+                    return true;
+                }
+            }
+            return false;
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
             return false;
         }

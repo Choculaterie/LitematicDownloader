@@ -11,7 +11,6 @@ import java.io.IOException;
 import java.util.*;
 
 public class LitematicParser {
-
     public static class BlockCount {
         public final String blockId;
         public final int count;
@@ -116,7 +115,6 @@ public class LitematicParser {
                     String blockId = indexToBlockId.getOrDefault(paletteIndex, "minecraft:air");
                     if (blockId.equals("minecraft:air") || blockId.equals("minecraft:cave_air") || blockId.equals("minecraft:void_air")) continue;
 
-                    // Index order: y * sizeX * sizeZ + z * sizeX + x
                     int bx = i % sizeX;
                     int bz = (i / sizeX) % sizeZ;
                     int by = i / (sizeX * sizeZ);
@@ -136,7 +134,6 @@ public class LitematicParser {
         Map<String, Integer> blockCounts = new HashMap<>();
 
         try (FileInputStream fis = new FileInputStream(litematicFile)) {
-
             CompoundTag root = NbtIo.readCompressed(fis, NbtAccounter.unlimitedHeap());
 
             if (!root.contains("Regions")) {

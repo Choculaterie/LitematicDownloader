@@ -157,19 +157,19 @@ public class SchematicExportPanel {
             slider.render(context, font, mouseX, mouseY);
         }
 
-        autoIsoButton.extractRenderState(context, mouseX, mouseY, delta);
-        bgButton.extractRenderState(context, mouseX, mouseY, delta);
+        autoIsoButton.extractRenderState(context);
+        bgButton.extractRenderState(context);
 
         for (int i = 0; i < resButtons.length; i++) {
             CustomButton btn = resButtons[i];
             btn.setStyle(RESOLUTIONS[i] == exportResolution ? ButtonStyle.PRIMARY : ButtonStyle.GRAY);
-            btn.extractRenderState(context, mouseX, mouseY, delta);
+            btn.extractRenderState(context);
         }
 
         saveButton.active = !exporting;
         saveButton.setMessage(Component.literal(exporting ? "Rendering..." : "Save Render"));
-        saveButton.extractRenderState(context, mouseX, mouseY, delta);
-        openFolderButton.extractRenderState(context, mouseX, mouseY, delta);
+        saveButton.extractRenderState(context);
+        openFolderButton.extractRenderState(context);
 
         if (statusMessage != null) {
             if (System.nanoTime() > statusClearAtNanos) {

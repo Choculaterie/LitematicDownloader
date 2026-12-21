@@ -109,7 +109,7 @@ public class SettingsPage extends Screen {
                 Component.literal(""), button -> saveDownloadPath()
         );
         setPathButton.setIcon(UIIcon.CHECK).setStyle(ButtonStyle.PRIMARY);
-        setPathButton.visible = false;
+        setPathButton.setVisible(false);
         this.addRenderableWidget(setPathButton);
 
         return contentY;
@@ -241,11 +241,14 @@ public class SettingsPage extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
         showPendingToast();
         context.fill(0, 0, this.width, this.height, UITheme.Colors.BACKGROUND);
 
-        super.extractRenderState(context, mouseX, mouseY, delta);
+        super.extractRenderState(context);
 
         int contentY = renderTitleAndDownloadSection(context, mouseX, mouseY, delta);
         renderToastTogglesSection(context, contentY);
@@ -276,12 +279,12 @@ public class SettingsPage extends Screen {
     private void renderDownloadPathField(GuiGraphicsExtractor context, int contentY, int mouseX, int mouseY, float delta) {
         if (downloadPathField == null) return;
 
-        downloadPathField.extractRenderState(context, mouseX, mouseY, delta);
+        downloadPathField.extractRenderState(context);
 
         String currentText = downloadPathField.getValue();
         String savedPath = DownloadSettings.getInstance().getDownloadPath();
         if (setPathButton != null) {
-            setPathButton.visible = !currentText.equals(savedPath);
+            setPathButton.setVisible(!currentText.equals(savedPath));
         }
 
         String previewText = "Full path: " + DownloadSettings.getInstance().getAbsoluteDownloadPath();
@@ -317,7 +320,7 @@ public class SettingsPage extends Screen {
             toastManager.render(context, delta, mouseX, mouseY);
         }
         if (activePopup != null) {
-            activePopup.extractRenderState(context, mouseX, mouseY, delta);
+            activePopup.extractRenderState(context);
         }
     }
 

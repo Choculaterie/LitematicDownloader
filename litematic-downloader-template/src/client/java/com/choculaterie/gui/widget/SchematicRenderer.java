@@ -6,7 +6,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -23,7 +23,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.BlockRenderPipelineVariant;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -239,8 +242,8 @@ public class SchematicRenderer implements AutoCloseable {
                 float pz = bz + quad.position(v).z();
 
                 long packedUV = quad.packedUV(v);
-                float u = Float.intBitsToFloat((int) (packedUV >> 32));
-                float vf = Float.intBitsToFloat((int) packedUV);
+                float u = UVPair.unpackU(packedUV);
+                float vf = UVPair.unpackV(packedUV);
 
                 builder.addVertex(px, py, pz)
                        .setColor(color)
@@ -284,11 +287,12 @@ public class SchematicRenderer implements AutoCloseable {
     }
 
     private static RenderPipeline pipelineForLayer(int layerIdx) {
-        return switch (layerIdx) {
-            case 1 -> RenderPipelines.CUTOUT_BLOCK;
-            case 2 -> RenderPipelines.TRANSLUCENT_BLOCK;
-            default -> RenderPipelines.SOLID_BLOCK;
+        BlockRenderPipelineVariant variant = switch (layerIdx) {
+            case 1 -> BlockRenderPipelineVariant.CUTOUT;
+            case 2 -> BlockRenderPipelineVariant.TRANSLUCENT;
+            default -> BlockRenderPipelineVariant.SOLID;
         };
+        return RenderPipelines.block(new RenderPipelines.BlockParameters(variant, null));
     }
 
     private void uploadPendingMesh() {
@@ -446,9 +450,6 @@ public class SchematicRenderer implements AutoCloseable {
 
     private void renderToFramebuffer(Minecraft mc, int fbW, int fbH, TextureTarget target, int clearColor) {
         float aspect = (float) fbW / fbH;
-        // MC 26.2 renders with glClipControl(LOWER_LEFT, ZERO_TO_ONE) and reverse-Z depth
-        // (DepthStencilState.DEFAULT compares GREATER_OR_EQUAL, depth cleared to 0). Build a [0,1]
-        // perspective, then remap NDC z (0..1) -> (1..0) so near maps to 1 and far to 0.
         Matrix4f projMat = new Matrix4f().perspective((float) Math.toRadians(FOV), aspect, NEAR, FAR, true);
         Matrix4f reverseZ = new Matrix4f(
                 1f, 0f, 0f, 0f,
@@ -494,13 +495,14 @@ public class SchematicRenderer implements AutoCloseable {
         RenderSystem.AutoStorageIndexBuffer seqIdx = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         GpuBuffer indexBuf = seqIdx.getBuffer(maxIdx);
 
-        GpuTextureView atlasView = mc.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getTextureView();
+        GpuTextureView atlasView = mc.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).textureView();
         GpuTextureView lightmapView = mc.gameRenderer.lightmap();
         GpuSampler atlasSampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST);
         GpuSampler lightSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
 
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
                 () -> "Schematic Preview",
+                RenderPassLayouts.COLOR_DEPTH,
                 target.getColorTextureView(), Optional.of(ARGB.vector4fFromARGB32(clearColor)),
                 target.getDepthTextureView(), OptionalDouble.of(0.0))) {
             for (int i = 0; i < LAYER_COUNT; i++) {
@@ -508,7 +510,7 @@ public class SchematicRenderer implements AutoCloseable {
                 if (vertexBuffer == null || vertexCounts[i] == 0) continue;
                 int idxCount = (vertexCounts[i] / 4) * 6;
 
-                pass.setPipeline(RenderSystem.getCompiledPipeline(pipelineForLayer(i)));
+                pass.setPipeline(RenderSystem.getCompiledPipeline(pipelineForLayer(i), pass.activeSubpass()));
                 RenderSystem.bindDefaultUniforms(pass);
                 pass.setUniform("DynamicTransforms", transforms);
                 pass.setUniform("Sampler0", atlasView, atlasSampler);
@@ -615,8 +617,8 @@ public class SchematicRenderer implements AutoCloseable {
             final TextureTarget exportTarget = target;
             final GpuBuffer buffer = readbackBuffer;
             final CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-            RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(
-                    colorTexture, buffer, 0L,
+            RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(colorTexture, buffer, 0L, 0);
+            RenderSystem.queueFencedTask(
                     () -> {
                         try {
                             File outFile = new File(outputDir, baseName + "_"
@@ -630,8 +632,7 @@ public class SchematicRenderer implements AutoCloseable {
                             buffer.close();
                             exportTarget.destroyBuffers();
                         }
-                    },
-                    0);
+                    });
         } catch (Throwable t) {
             if (readbackBuffer != null) {
                 readbackBuffer.close();

@@ -167,13 +167,16 @@ public class BlockReplacementPopup implements Renderable {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
         UIDraw.overlay(context);
         UIDraw.modalFrame(context, x, y, width, height);
         UIDraw.modalTitle(context, "Replace: " + getSimpleBlockName(originalBlockId), x, y + UITheme.Dimensions.PADDING, width);
 
         if (searchField != null) {
-            searchField.extractRenderState(context, mouseX, mouseY, delta);
+            searchField.extractRenderState(context);
         }
 
         int listY = y + HEADER_HEIGHT;
@@ -227,11 +230,11 @@ public class BlockReplacementPopup implements Renderable {
         }
 
         if (cancelButton != null) {
-            cancelButton.extractRenderState(context, mouseX, mouseY, delta);
+            cancelButton.extractRenderState(context);
         }
 
         if (replaceButton != null) {
-            replaceButton.extractRenderState(context, mouseX, mouseY, delta);
+            replaceButton.extractRenderState(context);
         }
     }
 

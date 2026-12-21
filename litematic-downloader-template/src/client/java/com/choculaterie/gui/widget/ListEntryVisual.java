@@ -21,5 +21,5 @@ interface ListEntryVisual {
 
     void setSelected(boolean selected);
 
-    void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta);
+    void extractRenderState(GuiGraphicsExtractor context);
 }
