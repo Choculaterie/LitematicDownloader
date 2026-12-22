@@ -11,6 +11,7 @@ base {
 }
 
 repositories {
+	maven { url = "https://maven.terraformersmc.com/releases/" }
 	maven {
 		name = 'Fabric'
 		url = 'https://maven.fabricmc.net/'
@@ -56,6 +57,7 @@ dependencies {
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	compileOnly "com.terraformersmc:modmenu:22.0.0-rc.3"
 
 	implementation 'com.google.code.gson:gson:2.10.1'
 

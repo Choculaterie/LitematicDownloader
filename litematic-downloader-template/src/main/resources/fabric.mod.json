@@ -11,7 +11,7 @@
 		"soller"
 	],
 	"contact": {
-		"homepage": "https://choculaterie.com/",
+		"homepage": "https://choculaterie.com/mods/Litematic%20Downloader",
 		"sources": "https://github.com/Choculaterie/LitematicDownloader",
 		"issues": "https://github.com/Choculaterie/LitematicDownloader/issues"
 	},
@@ -19,6 +19,7 @@
 	"icon": "assets/litematic-downloader/icon.png",
 	"environment": "client",
 	"entrypoints": {
+		"modmenu": ["com.choculaterie.litematicdownloader.ModMenuEntry"],
 		"main": [
 			"com.choculaterie.LitematicDownloader"
 		],
@@ -28,7 +29,7 @@
 	},
 	"depends": {
 		"fabricloader": ">=0.18.5",
-        "minecraft": "~26.4",
+		"minecraft": "~26.4",
 		"java": ">=25",
 		"fabric-api": "*",
 		"vanilib": ">=1.0.3"
